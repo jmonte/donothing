@@ -1,0 +1,47 @@
+name: Feature Request
+description: Suggest something for donothing to not do.
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+assignees:
+  - jmonte
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Warning**: `donothing` must continue to do nothing. Features that cause
+        > the package to do something will not be accepted.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Is your feature request related to a problem?
+      description: Describe the problem you are trying to not solve.
+      placeholder: "I keep accidentally doing things and I need a better abstraction for not doing them."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Describe the solution you'd like
+      description: What nothing operation should be added?
+      placeholder: "A `DoAbsolutelyNothing` variant that is even more explicit."
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What other nothing-approaches did you consider?
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Confirmation
+      options:
+        - label: This feature will not cause donothing to do something.
+          required: true
+        - label: I have searched existing issues and this has not been requested before.
+          required: true

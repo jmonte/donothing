@@ -1,0 +1,41 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of `go build`
+donothing
+
+# Coverage artifacts
+coverage.out
+coverage.html
+*.coverprofile
+
+# Benchmark output
+benchmark-results.txt
+
+# Dependency vendor directory (we use modules, not vendor)
+vendor/
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# GoReleaser distribution directory
+dist/
+
+# Air live-reload temp files
+tmp/
+
+# Local env overrides
+.env
+.env.local

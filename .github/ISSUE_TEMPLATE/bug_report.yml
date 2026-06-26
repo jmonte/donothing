@@ -1,0 +1,64 @@
+name: Bug Report
+description: Something happened when it should not have.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+assignees:
+  - jmonte
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. Since `donothing` does nothing, any observable
+        behaviour is by definition a bug. Please fill in as much detail as possible.
+
+  - type: input
+    id: version
+    attributes:
+      label: donothing version
+      description: Output of `go list -m github.com/jmonte/donothing`
+      placeholder: "v1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: go-version
+    attributes:
+      label: Go version
+      description: Output of `go version`
+      placeholder: "go1.22.0 darwin/arm64"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug. What did the package do?
+      placeholder: "The package did something."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: What should have happened instead?
+      placeholder: "The package should have done nothing."
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproducer
+      description: A minimal Go snippet that demonstrates the issue.
+      render: go
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Logs, stack traces, or anything else that might help.

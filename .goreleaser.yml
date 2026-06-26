@@ -1,0 +1,74 @@
+version: 2
+
+project_name: donothing
+
+before:
+  hooks:
+    - go mod tidy
+    - go test ./...
+
+builds:
+  # donothing is a library — it has no main package to build into a binary.
+  # GoReleaser is included here to demonstrate proper release tooling and to
+  # produce a source archive.
+  - skip: true
+
+archives:
+  - format: tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        format: zip
+    files:
+      - README.md
+      - LICENSE
+      - CHANGELOG.md
+
+checksum:
+  name_template: "checksums.txt"
+
+changelog:
+  sort: asc
+  use: github
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^ci:"
+      - Merge pull request
+      - Merge branch
+  groups:
+    - title: "Breaking Changes"
+      regexp: "^.*!:.*$"
+      order: 0
+    - title: "New Features"
+      regexp: "^feat:.*"
+      order: 1
+    - title: "Bug Fixes"
+      regexp: "^fix:.*"
+      order: 2
+    - title: "Performance"
+      regexp: "^perf:.*"
+      order: 3
+    - title: "Other"
+      order: 999
+
+release:
+  github:
+    owner: jmonte
+    name: donothing
+  name_template: "v{{ .Version }}"
+  header: |
+    ## donothing {{ .Version }}
+
+    The definitive Go package for doing nothing, now even more nothing.
+
+  footer: |
+    ---
+    **Full Changelog**: https://github.com/jmonte/donothing/compare/{{ .PreviousTag }}...{{ .Tag }}
+
+    Install with:
+    ```bash
+    go get github.com/jmonte/donothing@{{ .Tag }}
+    ```

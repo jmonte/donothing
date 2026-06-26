@@ -1,0 +1,23 @@
+# CODEOWNERS
+# Each line maps a file pattern to the owning team/individual.
+# The last matching rule wins. See:
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owner for everything in the repo
+*                           @jmonte
+
+# Core package source
+*.go                        @jmonte
+
+# CI / build infrastructure
+.github/                    @jmonte
+Makefile                    @jmonte
+.goreleaser.yml             @jmonte
+.golangci.yml               @jmonte
+
+# Docs & wiki
+*.md                        @jmonte
+wiki/                       @jmonte
+
+# Security policy — requires explicit review
+SECURITY.md                 @jmonte

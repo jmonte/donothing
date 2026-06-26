@@ -1,0 +1,102 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  # ── Validate tag format ────────────────────────────────────────────────────
+  validate:
+    name: Validate release tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate semver tag
+        run: |
+          TAG="${{ github.ref_name }}"
+          if ! echo "$TAG" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$'; then
+            echo "::error::Tag '$TAG' does not follow semver (vMAJOR.MINOR.PATCH)"
+            exit 1
+          fi
+          echo "Tag $TAG is valid semver."
+
+  # ── Run full CI before releasing ──────────────────────────────────────────
+  test:
+    name: Pre-release tests
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache: true
+
+      - name: Test with race detector
+        run: go test -race -count=1 ./...
+
+      - name: Verify no uncommitted changes from go mod tidy
+        run: |
+          go mod tidy
+          git diff --exit-code
+
+  # ── Publish release ───────────────────────────────────────────────────────
+  release:
+    name: Publish GitHub Release
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache: true
+
+      - name: Generate coverage for release notes
+        run: |
+          go test -coverprofile=coverage.out ./...
+          echo "## Coverage" > release-notes-coverage.md
+          go tool cover -func=coverage.out >> release-notes-coverage.md
+
+      - name: Build release artefacts
+        run: |
+          mkdir -p dist
+          GOOS=linux   GOARCH=amd64 go build -o dist/donothing-linux-amd64   ./...    || true
+          GOOS=linux   GOARCH=arm64 go build -o dist/donothing-linux-arm64   ./...    || true
+          GOOS=darwin  GOARCH=amd64 go build -o dist/donothing-darwin-amd64  ./...    || true
+          GOOS=darwin  GOARCH=arm64 go build -o dist/donothing-darwin-arm64  ./...    || true
+          GOOS=windows GOARCH=amd64 go build -o dist/donothing-windows-amd64.exe ./.. || true
+          echo "Artefacts built (package has no main; dist directory may be empty — that is expected)."
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body_path: release-notes-coverage.md
+          files: dist/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ── Announce on pkg.go.dev ────────────────────────────────────────────────
+  pkg-go-dev:
+    name: Trigger pkg.go.dev indexing
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping pkg.go.dev to index new version
+        run: |
+          VERSION="${{ github.ref_name }}"
+          curl -sSf "https://proxy.golang.org/github.com/jmonte/donothing/@v/${VERSION}.info" \
+            -o /dev/null || true
+          echo "Requested indexing of $VERSION on proxy.golang.org"
